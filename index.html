@@ -17,6 +17,7 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 10px;
+            width:100%;
         }
 
         body::-webkit-scrollbar {
@@ -258,14 +259,12 @@
             right: 0;
         }
 
-        #ccc {
+      #ccc {
             display: flex;
             align-items: center;
             font-size: 27px;
             color: whitesmoke;
-            position:absolute;
-            top:10px;
-            left:10px;
+            transform: translateY(10px) translateX(0px);
             transition: all 0.1s ease;
             width: 400px;
             transition: all 0.95s ease;
@@ -337,7 +336,8 @@
         @media (min-width:765px) {
             #ccc {
                 position: absolute;
-                left: 200px;
+                top:0px
+                left: 0px;
             }
         }
     </style>
