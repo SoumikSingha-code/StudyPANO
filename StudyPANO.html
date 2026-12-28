@@ -1056,7 +1056,18 @@
             content: " Battle Arena";
             font-size: 22px;
         }
-
+ #ai {
+              position: fixed;
+            width: 60px;
+            height: 60px;
+            z-index: 9999;
+            border-radius: 5px;
+            left: 10px;
+            font-size: 25px;
+            background: linear-gradient(to top right, darkblue, purple);
+            filter: brightness(1.4);
+            top: 470px
+        }
         #saved::before,
         #sighout::before,
         .foc::before,
@@ -1806,7 +1817,7 @@
         </div>
     </div><br><br>
     <button class="battle" id="battle" onclick="btt()">⚔️</button>
-
+<button  id="ai" onclick="pgc('VedaAI.html')">⌘ AI</button>
     <div class="Notification" id="notification">Do you want this website to send notification? <button class="ye"
             onclick="setupFCM()">Yes</button> &nbsp;
         <button class="no" onclick="permno()">No</button>
