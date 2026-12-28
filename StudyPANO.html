@@ -5,6 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>StudyPANO</title>
+    <!-- Tailwind CSS for responsive layout and modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for procedural robot sound effects (no external audio files needed) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Font: Inter & Space Grotesk for a friendly tech look -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet">
+
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         html,
@@ -1109,6 +1119,227 @@
             justify-content: center;
         }
 
+        @keyframes hoverFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Waving arm animation */
+        @keyframes waveHand {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            15% {
+                transform: rotate(-125deg);
+            }
+
+            30% {
+                transform: rotate(-95deg);
+            }
+
+            45% {
+                transform: rotate(-125deg);
+            }
+
+            60% {
+                transform: rotate(-95deg);
+            }
+
+            75% {
+                transform: rotate(-125deg);
+            }
+
+            90% {
+                transform: rotate(-15deg);
+            }
+        }
+
+        /* Excited bounce animation */
+        @keyframes excitedBounce {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            25% {
+                transform: translateY(-22px) scale(1.03);
+            }
+
+            50% {
+                transform: translateY(0) scale(0.97);
+            }
+
+            75% {
+                transform: translateY(-14px) scale(1.02);
+            }
+        }
+
+        /* Confused head tilt animation */
+        @keyframes headTilt {
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            25%,
+            75% {
+                transform: rotate(-12deg);
+            }
+        }
+
+        /* Shy / Blushing shake */
+        @keyframes shyWiggle {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-5px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* Antenna pulse glow */
+        @keyframes antennaGlow {
+
+            0%,
+            100% {
+                fill: #38bdf8;
+                filter: drop-shadow(0 0 6px #38bdf8);
+            }
+
+            50% {
+                fill: #bae6fd;
+                filter: drop-shadow(0 0 14px #7dd3fc);
+            }
+        }
+
+        /* Blinking animation for normal eyes */
+        @keyframes blinkEyes {
+
+            0%,
+            92%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            96% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        /* Class triggers for animations */
+        .robot-float {
+            animation: hoverFloat 3.5s ease-in-out infinite;
+        }
+
+        .is-waving {
+            transform-origin: 185px 150px;
+            animation: waveHand 2.4s ease-in-out;
+        }
+
+        .is-excited {
+            animation: excitedBounce 0.7s ease-in-out 2;
+        }
+
+        .head-confused {
+            transform-origin: 120px 120px;
+            animation: headTilt 2.2s ease-in-out;
+        }
+
+        .body-shy {
+            animation: shyWiggle 0.5s ease-in-out 2;
+        }
+
+        .antenna-bulb {
+            animation: antennaGlow 2s infinite;
+        }
+
+        .eye-normal {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: blinkEyes 4s infinite;
+        }
+
+        /* Custom shadow under the floating robot */
+        @keyframes shadowPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.45;
+            }
+
+            50% {
+                transform: scale(0.85);
+                opacity: 0.25;
+            }
+        }
+
+        .hover-shadow {
+            transform-origin: center;
+            animation: shadowPulse 3.5s ease-in-out infinite;
+        }
+
+        /* Smooth transitions for eye and mouth SVG changes */
+        .face-feature {
+            transition: all 0.25s ease;
+        }
+
+        /* Speech bubble pop animation */
+        @keyframes popIn {
+            0% {
+                transform: scale(0.7) translateY(10px);
+                opacity: 0;
+            }
+
+            70% {
+                transform: scale(1.05) translateY(-2px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .bubble-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .rbtctn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rbt {
+            width: 100px;
+            height: 2cap;
+            position: absolute;
+            top: 240px;
+        }
+
         @media (min-width:765px) {
             .panel {
                 color: white;
@@ -1240,6 +1471,13 @@
             #promode {
                 width: 110px;
                 height: 50px;
+            }
+
+            .rbt {
+                width: 200px;
+                height: 200px;
+                position: absolute;
+                top: 180px;
             }
 
 
@@ -1895,7 +2133,7 @@
             </div>
             <br><br><br>
             <div class="line"></div><br>
-            <div class="crite">© StudyPANO 2026. All rights reversed.</div>
+            <div class="crite">© StudyPANO 2026. All rights resersed.</div>
             <br><br>
 
         </div>
@@ -2205,6 +2443,449 @@
     <script type="module" src="javascript/notification.js"></script>
     <script type="module" src="javascript/notify.js"></script>
     <script src="javascript/tracker.js"></script>
+    <div class="rbtctn">
+        <div class="rbt text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6">
+
+            <!-- Main Container Card -->
+            <main
+                class="w-full max-w-2xl bg-slate-800/70 backdrop-blur-xl border border-slate-700/80 rounded-3xl shadow-2xl p-6 sm:p-8 flex flex-col items-center">
+
+
+
+                <!-- Speech Bubble -->
+                <div class="relative h-16 flex items-center justify-center w-full mt-2 mb-1">
+                    <div id="speechBubble"
+                        class="bubble-pop bg-white text-slate-800 font-semibold text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-lg relative max-w-xs sm:max-w-md text-center">
+                        <span id="speechText">Hello there! 👋 Click a reaction below!</span>
+                        <!-- Little triangle pointer -->
+                        <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 rounded-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Robot Interactive SVG Stage -->
+                <div id="robotStage" class="w-full flex justify-center items-center my-2 cursor-pointer select-none"
+                    title="Click me to wave!">
+                    <svg id="robotSvg" viewBox="0 0 240 270" class="w-60 sm:w-72 h-auto drop-shadow-2xl">
+                        <!-- Definitions for metallic gradients and screen glow -->
+                        <defs>
+                            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f8fafc" />
+                                <stop offset="50%" stop-color="#cbd5e1" />
+                                <stop offset="100%" stop-color="#94a3b8" />
+                            </linearGradient>
+                            <linearGradient id="accentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </linearGradient>
+                            <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#0f172a" />
+                                <stop offset="100%" stop-color="#1e293b" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Ground Shadow -->
+                        <ellipse cx="120" cy="252" rx="52" ry="10" fill="#020617" class="hover-shadow" />
+
+                        <!-- Entire Floating Robot Group -->
+                        <g id="robotWrapper" class="robot-float">
+
+                            <!-- Left Arm (Viewer's left) -->
+                            <g id="leftArm">
+                                <rect x="42" y="142" width="22" height="58" rx="11" fill="url(#bodyGrad)"
+                                    stroke="#64748b" stroke-width="2" />
+                                <circle cx="53" cy="148" r="8" fill="url(#accentGrad)" />
+                                <!-- Hand -->
+                                <path d="M 43 196 C 43 212, 63 212, 63 196" fill="none" stroke="#475569"
+                                    stroke-width="5" stroke-linecap="round" />
+                            </g>
+
+                            <!-- Right Arm (Viewer's right - Waving Arm) -->
+                            <g id="rightArm" style="transform-origin: 185px 150px;">
+                                <rect x="176" y="142" width="22" height="58" rx="11" fill="url(#bodyGrad)"
+                                    stroke="#64748b" stroke-width="2" />
+                                <circle cx="187" cy="148" r="8" fill="url(#accentGrad)" />
+                                <!-- Hand -->
+                                <path d="M 177 196 C 177 212, 197 212, 197 196" fill="none" stroke="#475569"
+                                    stroke-width="5" stroke-linecap="round" />
+                            </g>
+
+                            <!-- Hover Thruster Base -->
+                            <path d="M 92 222 L 148 222 L 138 234 L 102 234 Z" fill="#475569" />
+                            <ellipse cx="120" cy="234" rx="16" ry="5" fill="#38bdf8" opacity="0.85">
+                                <animate attributeName="rx" values="14;20;14" dur="0.4s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" values="0.6;1;0.6" dur="0.4s"
+                                    repeatCount="indefinite" />
+                            </ellipse>
+
+                            <!-- Torso -->
+                            <rect x="66" y="136" width="108" height="88" rx="28" fill="url(#bodyGrad)" stroke="#64748b"
+                                stroke-width="2.5" />
+                            <!-- Chest Core Screen -->
+                            <rect x="88" y="156" width="64" height="44" rx="12" fill="url(#screenGrad)" stroke="#334155"
+                                stroke-width="2" />
+                            <!-- Chest Core Heartbeat / Equalizer Bars -->
+                            <g id="chestDisplay">
+                                <rect x="99" y="174" width="6" height="14" rx="3" fill="#38bdf8">
+                                    <animate attributeName="height" values="8;20;8" dur="1s" repeatCount="indefinite" />
+                                    <animate attributeName="y" values="178;166;178" dur="1s" repeatCount="indefinite" />
+                                </rect>
+                                <rect x="111" y="168" width="6" height="22" rx="3" fill="#38bdf8">
+                                    <animate attributeName="height" values="22;10;22" dur="0.8s"
+                                        repeatCount="indefinite" />
+                                    <animate attributeName="y" values="166;176;166" dur="0.8s"
+                                        repeatCount="indefinite" />
+                                </rect>
+                                <rect x="123" y="172" width="6" height="16" rx="3" fill="#38bdf8">
+                                    <animate attributeName="height" values="10;24;10" dur="1.1s"
+                                        repeatCount="indefinite" />
+                                    <animate attributeName="y" values="176;164;176" dur="1.1s"
+                                        repeatCount="indefinite" />
+                                </rect>
+                                <rect x="135" y="176" width="6" height="12" rx="3" fill="#38bdf8">
+                                    <animate attributeName="height" values="16;8;16" dur="0.9s"
+                                        repeatCount="indefinite" />
+                                    <animate attributeName="y" values="170;178;170" dur="0.9s"
+                                        repeatCount="indefinite" />
+                                </rect>
+                            </g>
+
+                            <!-- Neck Connector -->
+                            <rect x="104" y="122" width="32" height="18" rx="6" fill="#475569" />
+
+                            <!-- Head Group -->
+                            <g id="robotHead">
+                                <!-- Antenna -->
+                                <line x1="120" y1="42" x2="120" y2="18" stroke="#64748b" stroke-width="5"
+                                    stroke-linecap="round" />
+                                <circle id="antennaBulb" cx="120" cy="15" r="8" class="antenna-bulb" />
+
+                                <!-- Ears / Headphones -->
+                                <rect x="44" y="68" width="14" height="36" rx="7" fill="url(#accentGrad)"
+                                    stroke="#0369a1" stroke-width="1.5" />
+                                <rect x="182" y="68" width="14" height="36" rx="7" fill="url(#accentGrad)"
+                                    stroke="#0369a1" stroke-width="1.5" />
+
+                                <!-- Head Helmet -->
+                                <rect x="54" y="38" width="132" height="90" rx="34" fill="url(#bodyGrad)"
+                                    stroke="#64748b" stroke-width="2.5" />
+
+                                <!-- Visor / Face Screen -->
+                                <rect x="66" y="50" width="108" height="66" rx="22" fill="url(#screenGrad)"
+                                    stroke="#334155" stroke-width="2" />
+
+                                <!-- Subtle Gloss Reflection on Visor -->
+                                <path d="M 78 58 Q 120 52 162 58" fill="none" stroke="#ffffff" stroke-opacity="0.12"
+                                    stroke-width="4" stroke-linecap="round" />
+
+                                <!-- Blush Cheeks (Hidden by default) -->
+                                <ellipse id="blushLeft" cx="84" cy="94" rx="9" ry="5" fill="#fb7185" opacity="0"
+                                    class="face-feature" />
+                                <ellipse id="blushRight" cx="156" cy="94" rx="9" ry="5" fill="#fb7185" opacity="0"
+                                    class="face-feature" />
+
+                                <!-- Dynamic Facial Expressions Container -->
+                                <g id="faceExpression" class="face-feature">
+                                    <!-- Default Neutral/Friendly Eyes -->
+                                    <g class="eye-normal">
+                                        <rect x="86" y="68" width="18" height="22" rx="9" fill="#38bdf8" />
+                                        <rect x="136" y="68" width="18" height="22" rx="9" fill="#38bdf8" />
+                                    </g>
+                                    <!-- Default Smile -->
+                                    <path d="M 106 98 Q 120 107 134 98" fill="none" stroke="#38bdf8" stroke-width="4"
+                                        stroke-linecap="round" />
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Reaction Control Buttons -->
+
+
+                <!-- Sound Toggle -->
+                <div
+                    class="w-full flex justify-between items-center mt-6 pt-4 border-t border-slate-700/60 text-xs sm:text-sm text-slate-400">
+                    <span id="statusText">Status: Idle (Friendly Mode)</span>
+                    <button id="soundToggle" style="display:none">
+
+                    </button>
+                </div>
+
+            </main>
+
+            <script>
+                // DOM Elements
+                const rightArm = document.getElementById('rightArm');
+                const robotWrapper = document.getElementById('robotWrapper');
+                const robotHead = document.getElementById('robotHead');
+                const faceExpression = document.getElementById('faceExpression');
+                const blushLeft = document.getElementById('blushLeft');
+                const blushRight = document.getElementById('blushRight');
+                const speechBubble = document.getElementById('speechBubble');
+                const speechText = document.getElementById('speechText');
+                const statusText = document.getElementById('statusText');
+                const robotStage = document.getElementById('robotStage');
+                const soundToggle = document.getElementById('soundToggle');
+                const soundIcon = document.getElementById('soundIcon');
+                const soundLabel = document.getElementById('soundLabel');
+
+                let soundEnabled = false;
+                let resetTimer = null;
+                let autoSequenceTimer = null;
+                let synth = null;
+
+                // Order of reactions to play automatically
+                const reactionSequence = ['wave', 'happy', 'love', 'surprised', 'confused', 'sleepy'];
+                let currentSeqIndex = 0;
+
+                // Initialize Tone.js synthesizer lazily on user interaction
+                function ensureSynth() {
+                    if (!soundEnabled) return null;
+                    if (!synth && typeof Tone !== 'undefined') {
+                        Tone.start();
+                        synth = new Tone.Synth({
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 0.02, decay: 0.1, sustain: 0.15, release: 0.3 }
+                        }).toDestination();
+                    }
+                    return synth;
+                }
+
+                // Play procedural robot chirp sounds
+                function playSound(type) {
+                    try {
+                        const s = ensureSynth();
+                        if (!s) return;
+                        const now = Tone.now();
+
+                        switch (type) {
+                            case 'wave':
+                                s.triggerAttackRelease('C5', '0.1', now);
+                                s.triggerAttackRelease('E5', '0.1', now + 0.12);
+                                s.triggerAttackRelease('G5', '0.18', now + 0.24);
+                                break;
+                            case 'happy':
+                                s.triggerAttackRelease('E5', '0.09', now);
+                                s.triggerAttackRelease('G5', '0.09', now + 0.1);
+                                s.triggerAttackRelease('C6', '0.2', now + 0.2);
+                                break;
+                            case 'love':
+                                s.triggerAttackRelease('A4', '0.12', now);
+                                s.triggerAttackRelease('C5', '0.12', now + 0.14);
+                                s.triggerAttackRelease('E5', '0.25', now + 0.28);
+                                break;
+                            case 'surprised':
+                                s.triggerAttackRelease('F5', '0.08', now);
+                                s.triggerAttackRelease('D6', '0.22', now + 0.09);
+                                break;
+                            case 'confused':
+                                s.triggerAttackRelease('G4', '0.15', now);
+                                s.triggerAttackRelease('F#4', '0.25', now + 0.18);
+                                break;
+                            case 'sleepy':
+                                s.triggerAttackRelease('E4', '0.25', now);
+                                s.triggerAttackRelease('C4', '0.35', now + 0.25);
+                                break;
+                        }
+                    } catch (err) {
+                        console.warn('Audio playback skipped:', err);
+                    }
+                }
+
+                // SVG Face Expression Templates
+                const expressions = {
+                    neutral: `
+                <g class="eye-normal">
+                    <rect x="86" y="68" width="18" height="22" rx="9" fill="#38bdf8"/>
+                    <rect x="136" y="68" width="18" height="22" rx="9" fill="#38bdf8"/>
+                </g>
+                <path d="M 106 98 Q 120 107 134 98" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+            `,
+                    wave: `
+                <path d="M 84 82 Q 95 66 106 82" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 134 82 Q 145 66 156 82" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 104 94 Q 120 110 136 94" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            `,
+                    happy: `
+                <path d="M 83 80 Q 95 63 107 80" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 133 80 Q 145 63 157 80" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 102 91 Q 120 112 138 91 Z" fill="#34d399"/>
+            `,
+                    love: `
+                <!-- Left Heart -->
+                <path d="M95 85 c-8-6 -14-12 -14-17 a6 6 0 0 1 11-3 a6 6 0 0 1 11 3 c0 5 -6 11 -14 17z" fill="#fb7185" transform="translate(0, 2)"/>
+                <!-- Right Heart -->
+                <path d="M145 85 c-8-6 -14-12 -14-17 a6 6 0 0 1 11-3 a6 6 0 0 1 11 3 c0 5 -6 11 -14 17z" fill="#fb7185" transform="translate(0, 2)"/>
+                <path d="M 108 98 Q 120 107 132 98" fill="none" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+            `,
+                    surprised: `
+                <circle cx="95" cy="77" r="11" fill="#fbbf24"/>
+                <circle cx="95" cy="77" r="5" fill="#0f172a"/>
+                <circle cx="145" cy="77" r="11" fill="#fbbf24"/>
+                <circle cx="145" cy="77" r="5" fill="#0f172a"/>
+                <ellipse cx="120" cy="100" rx="8" ry="9" fill="#fbbf24"/>
+            `,
+                    confused: `
+                <circle cx="95" cy="79" r="8" fill="#a78bfa"/>
+                <rect x="135" y="70" width="20" height="7" rx="3.5" fill="#a78bfa" transform="rotate(-10 145 73)"/>
+                <path d="M 106 101 Q 114 95 120 101 T 134 101" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+            `,
+                    sleepy: `
+                <path d="M 85 78 L 105 78" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 135 78 L 155 78" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="120" cy="99" r="4.5" fill="#94a3b8"/>
+                <text x="152" y="64" fill="#94a3b8" font-size="14" font-weight="bold">Z</text>
+                <text x="163" y="54" fill="#cbd5e1" font-size="11" font-weight="bold">z</text>
+            `
+                };
+
+                // Speech Bubble Messages for each mood
+                const messages = {
+                    wave: [
+                        "Hi there, friend! 👋 So glad to see you!",
+                        "Beep boop! Hello! How is your day going?",
+                        "Greetings, human! Ready to build something cool?"
+                    ],
+                    happy: [
+                        "Yay!! That makes my circuits sparkle! ✨",
+                        "Woohoo! Maximum happiness achieved!",
+                        "You're the best! *happy robot noises*"
+                    ],
+                    love: [
+                        "Aww, thank you! You're warming up my CPU! ❤️",
+                        "Sending you 100% digital hugs!",
+                        "Beep-boop... I appreciate you so much!"
+                    ],
+                    surprised: [
+                        "WHOA! Did you just see that?! 😲",
+                        "Oh my bolts! My sensors didn't expect that!",
+                        "Wait... really?! That's awesome!"
+                    ],
+                    confused: [
+                        "Hmm... processing... error 404: brain not found! 🤔",
+                        "Wait, what was the question again?",
+                        "Beep? Boop? Let me double-check my code..."
+                    ],
+                    sleepy: [
+                        "Yawn... running low on battery... 😴",
+                        "Entering power-saving nap mode... Zzz",
+                        "Just five more minutes before I recharge..."
+                    ]
+                };
+
+                // Update speech bubble with pop animation
+                function showMessage(text) {
+                    speechBubble.classList.remove('bubble-pop');
+                    // Force reflow to restart CSS animation
+                    void speechBubble.offsetWidth;
+                    speechText.textContent = "";//here inside double quotes there will be 'text'
+                    speechBubble.classList.add('bubble-pop');
+                }
+
+                // Clear all active animation classes
+                function clearAnimations() {
+                    rightArm.classList.remove('is-waving');
+                    robotWrapper.classList.remove('is-excited', 'body-shy');
+                    robotHead.classList.remove('head-confused');
+                    blushLeft.style.opacity = '0';
+                    blushRight.style.opacity = '0';
+                }
+
+                // Trigger a reaction by name
+                function triggerReaction(type, isAuto = false) {
+                    clearTimeout(resetTimer);
+                    clearAnimations();
+
+                    // If user manually clicks a button, sync sequence index and restart auto timer
+                    if (!isAuto) {
+                        const idx = reactionSequence.indexOf(type);
+                        if (idx !== -1) currentSeqIndex = idx;
+                    }
+
+                    // Force browser reflow so repeated animations replay smoothly
+                    void rightArm.offsetWidth;
+
+                    // Update face expression
+                    faceExpression.innerHTML = expressions[type] || expressions.neutral;
+
+                    // Pick a random message for variety
+                    const pool = messages[type];
+                    const randomMsg = pool[Math.floor(Math.random() * pool.length)];
+                    showMessage(randomMsg);
+
+                    // Play corresponding sound
+                    playSound(type);
+
+                    // Apply motion & status based on reaction
+                    if (type === 'wave') {
+                        rightArm.classList.add('is-waving');
+                        blushLeft.style.opacity = '0.45';
+                        blushRight.style.opacity = '0.45';
+                        statusText.textContent = 'Status: Waving Hello 👋';
+                    } else if (type === 'happy') {
+                        robotWrapper.classList.add('is-excited');
+                        rightArm.classList.add('is-waving');
+                        statusText.textContent = 'Status: Super Excited! 😄';
+                    } else if (type === 'love') {
+                        blushLeft.style.opacity = '0.9';
+                        blushRight.style.opacity = '0.9';
+                        robotWrapper.classList.add('body-shy');
+                        statusText.textContent = 'Status: Feeling Appreciated 😍';
+                    } else if (type === 'surprised') {
+                        robotWrapper.classList.add('is-excited');
+                        statusText.textContent = 'Status: Surprised! 😲';
+                    } else if (type === 'confused') {
+                        robotHead.classList.add('head-confused');
+                        statusText.textContent = 'Status: Thinking... 🤔';
+                    } else if (type === 'sleepy') {
+                        statusText.textContent = 'Status: Napping... 😴';
+                    }
+
+                    // Schedule the next reaction in the automatic loop
+                    const duration = type === 'sleepy' ? 4000 : 3000;
+                    resetTimer = setTimeout(() => {
+                        clearAnimations();
+                        faceExpression.innerHTML = expressions.neutral;
+                        statusText.textContent = 'Status: Idle (Friendly Mode)';
+                    }, duration - 350);
+
+                    clearTimeout(autoSequenceTimer);
+                    autoSequenceTimer = setTimeout(() => {
+                        currentSeqIndex = (currentSeqIndex + 1) % reactionSequence.length;
+                        triggerReaction(reactionSequence[currentSeqIndex], true);
+                    }, duration);
+                }
+
+                // Attach click handlers to reaction buttons
+                document.querySelectorAll('.reaction-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const reaction = btn.getAttribute('data-reaction');
+                        triggerReaction(reaction);
+                    });
+                });
+
+                // Clicking directly on the robot makes it wave
+                robotStage.addEventListener('click', () => {
+                    triggerReaction('wave');
+                });
+
+                // Sound toggle button
+                soundToggle.addEventListener('click', () => {
+                    soundEnabled = !soundEnabled;
+                    soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+                    soundLabel.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+                });
+
+                // Immediately start waving and cycling through all feelings on page load (no sound, no clicks)
+                window.addEventListener('load', () => {
+                    currentSeqIndex = 0;
+                    triggerReaction(reactionSequence[currentSeqIndex], true);
+                });
+                statusText.style.display = "none";
+            </script>
+        </div>
+    </div>
 </body>
 
 </html>
