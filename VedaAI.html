@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veda — AI Mentor</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+        }
+
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #334155;
+            border-radius: 9999px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: #475569;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-anim {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .sidebar-transition {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="h-screen flex bg-[#090d16] text-slate-100 overflow-hidden dark">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar (History & New Chat) -->
+    <aside id="historySidebar"
+        class="sidebar-transition fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#0f1623] text-slate-100 flex flex-col -translate-x-full lg:translate-x-0 shrink-0 border-r border-slate-800/90">
+        <!-- Sidebar Top: New Chat & Close -->
+        <div class="p-3.5 border-b border-slate-800/90 flex items-center gap-2">
+            <button id="newChatBtn"
+                class="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold py-2.5 px-3.5 rounded-xl transition-all shadow-sm shadow-indigo-950/60">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New Chat</span>
+            </button>
+            <button id="closeSidebarBtn" title="Close sidebar"
+                class="lg:hidden p-2.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors">
+                <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- History Search & Clear -->
+        <div class="px-3.5 pt-3 pb-2 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Chat History</span>
+            <button id="clearAllHistoryBtn" title="Delete all chats"
+                class="text-[11px] text-slate-400 hover:text-rose-400 flex items-center gap-1 transition-colors">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                <span>Clear all</span>
+            </button>
+        </div>
+
+        <!-- History List -->
+        <div id="historyList" class="flex-1 overflow-y-auto chat-scroll px-2.5 space-y-1 pb-3">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-slate-800/90 space-y-1.5 bg-[#0b101b]">
+            <div class="px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>AI Access</span>
+                <span class="text-indigo-300 font-medium">Shared Host</span>
+            </div>
+            <div class="px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Safe Filter</span>
+                <span class="text-emerald-400 font-medium flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    No Sexual Topics
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen bg-[#090d16]">
+
+        <!-- Top Bar -->
+        <header
+            class="bg-[#0f1623]/90 backdrop-blur-md border-b border-slate-800/90 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="toggleSidebarBtn" title="Toggle history"
+                    class="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors">
+                    <i data-lucide="panel-left" class="w-5 h-5"></i>
+                </button>
+                <div
+                    class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-950/60 shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-bold text-white text-sm sm:text-base shrink-0">Veda</span>
+                        <span class="text-slate-600 text-xs shrink-0">•</span>
+                        <h1 id="activeChatTitle" class="font-medium text-slate-300 text-xs sm:text-sm truncate">New Chat
+                        </h1>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate">Study • Personal • Important Talks • General</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="statusBadge"
+                    class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-800/70">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                    Safe Mode
+                </span>
+                <button id="exportChatBtn" title="Copy chat transcript"
+                    class="p-2 text-slate-300 hover:text-indigo-300 hover:bg-slate-800 rounded-xl transition-colors">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button id="headerNewChatBtn" title="Start new chat"
+                    class="p-2 text-slate-300 hover:text-indigo-300 hover:bg-slate-800 rounded-xl transition-colors">
+                    <i data-lucide="square-pen" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toast Notification -->
+        <div id="toastBanner"
+            class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-slate-100 text-xs font-medium px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+            Copied chat to clipboard
+        </div>
+
+        <!-- Chat Scroll Area -->
+        <main id="chatContainer" class="flex-1 overflow-y-auto chat-scroll px-4 sm:px-6 py-6">
+            <div id="chatInner" class="max-w-3xl mx-auto space-y-6">
+                <!-- Welcome Card -->
+                <div id="welcomeCard"
+                    class="bg-[#111827] rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-800/90 text-center message-anim">
+                    <div
+                        class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-950/70">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">What’s on your mind today?</h2>
+                    <p class="text-sm text-slate-400 max-w-lg mx-auto mb-6">
+                        Ask anything about studying, personal growth, important life talks, or general topics. Sexual
+                        content is strictly off-limits.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left max-w-2xl mx-auto">
+                        <button
+                            onclick="sendSuggestion('Create a focused study plan to master a tough chapter before exams.')"
+                            class="p-3.5 rounded-2xl bg-[#0b101b] border border-slate-800 hover:border-indigo-500/60 hover:bg-indigo-950/30 transition-all group">
+                            <div
+                                class="text-sm font-semibold text-slate-100 group-hover:text-indigo-300 flex items-center gap-2">
+                                <span>📚</span> Study & Exam Strategy
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Build a clear study plan & active recall steps</p>
+                        </button>
+                        <button
+                            onclick="sendSuggestion('Give me calm advice on handling stress, overthinking, or big personal choices.')"
+                            class="p-3.5 rounded-2xl bg-[#0b101b] border border-slate-800 hover:border-emerald-500/60 hover:bg-emerald-950/25 transition-all group">
+                            <div
+                                class="text-sm font-semibold text-slate-100 group-hover:text-emerald-300 flex items-center gap-2">
+                                <span>🌱</span> Personal Growth & Calm
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Practical ways to manage pressure & habits</p>
+                        </button>
+                        <button
+                            onclick="sendSuggestion('Help me prepare for an important conversation with family or a close friend.')"
+                            class="p-3.5 rounded-2xl bg-[#0b101b] border border-slate-800 hover:border-purple-500/60 hover:bg-purple-950/25 transition-all group">
+                            <div
+                                class="text-sm font-semibold text-slate-100 group-hover:text-purple-300 flex items-center gap-2">
+                                <span>💬</span> Important Talks
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Structure honest, respectful conversations</p>
+                        </button>
+                        <button
+                            onclick="sendSuggestion('Explain a complex topic clearly with everyday analogies and examples.')"
+                            class="p-3.5 rounded-2xl bg-[#0b101b] border border-slate-800 hover:border-sky-500/60 hover:bg-sky-950/25 transition-all group">
+                            <div
+                                class="text-sm font-semibold text-slate-100 group-hover:text-sky-300 flex items-center gap-2">
+                                <span>💡</span> Explain Any Topic
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Simple breakdowns for science, ideas & more</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Composer -->
+        <footer class="bg-[#0f1623]/95 backdrop-blur-md border-t border-slate-800/90 px-4 sm:px-6 py-3 shrink-0">
+            <div class="max-w-3xl mx-auto">
+                <form id="chatForm"
+                    class="flex items-end gap-2 bg-[#161f33] rounded-2xl px-3.5 py-2 border border-slate-700/80 focus-within:border-indigo-500 focus-within:bg-[#19243b] focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+                    <textarea id="userInput" rows="1" placeholder="Message Veda..."
+                        class="w-full resize-none bg-transparent text-slate-100 placeholder-slate-400 text-sm sm:text-base py-1.5 focus:outline-none max-h-36"
+                        required></textarea>
+                    <button type="submit" id="sendBtn"
+                        class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white flex items-center justify-center shrink-0 transition-all disabled:opacity-40 shadow-sm shadow-indigo-950/70">
+                        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                    </button>
+                </form>
+                <p class="text-[11px] text-center text-slate-500 mt-1.5">
+                    Answers study, personal, important talk & general questions • Sexual content strictly blocked
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const chatContainer = document.getElementById('chatContainer');
+        const chatInner = document.getElementById('chatInner');
+        const welcomeCard = document.getElementById('welcomeCard');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const statusBadge = document.getElementById('statusBadge');
+
+        // Point this to your own backend/proxy endpoint (which holds your secret API key on the server).
+        // Leave empty ("") if you haven't deployed a backend endpoint yet so Veda falls back cleanly to Safe Mode.
+        const VEDA_BACKEND_ENDPOINT = "";
+
+        let conversationHistory = [];
+        setStatus('safe');
+
+        const systemInstruction = "Your name is Veda. You are a helpful, friendly, and knowledgeable AI assistant for students and teenagers. You can answer any general, study, personal growth, or important life question clearly and supportively. Strictly refuse any sexually explicit, NSFW, or inappropriate sexual topics with a polite, brief refusal.";
+
+        function setStatus(mode) {
+            if (!statusBadge) return;
+            if (mode === 'live') {
+                statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>AI Active';
+                statusBadge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/70';
+            } else {
+                statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Safe Mode';
+                statusBadge.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-800/70';
+            }
+        }
+
+        const historySidebar = document.getElementById('historySidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const headerNewChatBtn = document.getElementById('headerNewChatBtn');
+        const clearAllHistoryBtn = document.getElementById('clearAllHistoryBtn');
+        const historyList = document.getElementById('historyList');
+        const activeChatTitle = document.getElementById('activeChatTitle');
+        const exportChatBtn = document.getElementById('exportChatBtn');
+        const toastBanner = document.getElementById('toastBanner');
+
+        // In-memory session threads for multi-chat history
+        let chatSessions = [];
+        let activeSessionId = null;
+
+        function showToast(msg) {
+            if (!toastBanner) return;
+            toastBanner.textContent = msg;
+            toastBanner.classList.remove('opacity-0', 'pointer-events-none');
+            toastBanner.classList.add('opacity-100');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toastBanner.classList.remove('opacity-100');
+                toastBanner.classList.add('opacity-0', 'pointer-events-none');
+            }, 2000);
+        }
+
+        function openMobileSidebar() {
+            if (!historySidebar || !sidebarBackdrop) return;
+            historySidebar.classList.remove('-translate-x-full');
+            sidebarBackdrop.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            if (!historySidebar || !sidebarBackdrop) return;
+            historySidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        }
+
+        function toggleSidebar() {
+            if (!historySidebar) return;
+            if (window.innerWidth < 1024) {
+                const isClosed = historySidebar.classList.contains('-translate-x-full');
+                if (isClosed) openMobileSidebar();
+                else closeMobileSidebar();
+            } else {
+                historySidebar.classList.toggle('lg:hidden');
+            }
+        }
+
+        function saveSessionsToStorage() {
+            try {
+                localStorage.setItem('veda_sessions_v1', JSON.stringify(chatSessions.slice(0, 30)));
+            } catch (err) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function loadSessionsFromStorage() {
+            try {
+                const raw = localStorage.getItem('veda_sessions_v1');
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    chatSessions = parsed;
+                    activeSessionId = chatSessions[0].id;
+                    return true;
+                }
+            } catch (err) {
+                chatSessions = [];
+            }
+            return false;
+        }
+
+        function closeMobileSidebar() {
+            historySidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        }
+
+        function getActiveSession() {
+            return chatSessions.find(s => s.id === activeSessionId) || null;
+        }
+
+        function createNewSession() {
+            const newId = 'chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const session = {
+                id: newId,
+                title: 'New Chat',
+                createdAt: Date.now(),
+                messages: [] // { role: 'user'|'model', text: string, isSafetyRefusal: boolean }
+            };
+            chatSessions.unshift(session);
+            activeSessionId = newId;
+            conversationHistory = [];
+            saveSessionsToStorage();
+            renderActiveSession();
+            renderHistorySidebar();
+        }
+
+        function syncConversationHistoryFromSession(session) {
+            conversationHistory = session.messages
+                .filter(m => !m.isSafetyRefusal)
+                .map(m => ({
+                    role: m.role === 'user' ? 'user' : 'model',
+                    parts: [{ text: m.text }]
+                }));
+        }
+
+        function renderActiveSession() {
+            const session = getActiveSession();
+            if (!session) return;
+
+            activeChatTitle.textContent = session.title;
+            syncConversationHistoryFromSession(session);
+
+            // Clear rendered message rows while preserving welcomeCard
+            Array.from(chatInner.children).forEach(child => {
+                if (child.id !== 'welcomeCard') child.remove();
+            });
+
+            if (session.messages.length === 0) {
+                welcomeCard.classList.remove('hidden');
+            } else {
+                welcomeCard.classList.add('hidden');
+                session.messages.forEach(msg => {
+                    appendMessageDOM(msg.role, msg.text, msg.isSafetyRefusal);
+                });
+            }
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function deleteSession(sessionId, event) {
+            if (event) event.stopPropagation();
+            chatSessions = chatSessions.filter(s => s.id !== sessionId);
+            saveSessionsToStorage();
+            if (activeSessionId === sessionId) {
+                if (chatSessions.length > 0) {
+                    activeSessionId = chatSessions[0].id;
+                    renderActiveSession();
+                } else {
+                    createNewSession();
+                    return;
+                }
+            }
+            renderHistorySidebar();
+        }
+
+        function renderHistorySidebar() {
+            historyList.innerHTML = '';
+            if (chatSessions.length === 0) {
+                historyList.innerHTML = '<div class="text-xs text-slate-500 px-3 py-4 text-center">No saved chats yet</div>';
+                return;
+            }
+
+            chatSessions.forEach(session => {
+                const isActive = session.id === activeSessionId;
+                const item = document.createElement('div');
+                item.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs cursor-pointer transition-colors ${isActive
+                        ? 'bg-slate-800 text-white font-medium'
+                        : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    }`;
+                item.addEventListener('click', () => {
+                    activeSessionId = session.id;
+                    renderActiveSession();
+                    renderHistorySidebar();
+                    closeMobileSidebar();
+                });
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+                left.innerHTML = `
+                    <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 ${isActive ? 'text-indigo-400' : 'text-slate-500'}"></i>
+                    <span class="truncate">${escapeHtml(session.title)}</span>
+                `;
+
+                const delBtn = document.createElement('button');
+                delBtn.title = 'Delete chat';
+                delBtn.className = 'opacity-70 lg:opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-400 rounded-md transition-opacity shrink-0';
+                delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+                delBtn.addEventListener('click', (e) => deleteSession(session.id, e));
+
+                item.appendChild(left);
+                item.appendChild(delBtn);
+                historyList.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatText(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function appendMessageDOM(role, text, isSafetyRefusal = false) {
+            if (welcomeCard) welcomeCard.classList.add('hidden');
+            const row = document.createElement('div');
+            row.className = `flex items-start gap-3 message-anim ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            if (role === 'user') {
+                row.innerHTML = `
+                    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[82%] text-sm sm:text-base shadow-sm leading-relaxed break-words">
+                        ${formatText(text)}
+                    </div>
+                `;
+            } else {
+                const bubbleStyle = isSafetyRefusal
+                    ? 'bg-amber-950/50 text-amber-200 border border-amber-800/70'
+                    : 'bg-[#111827] text-slate-200 border border-slate-800/90';
+                const iconStyle = isSafetyRefusal
+                    ? 'bg-amber-950 text-amber-400 border border-amber-800/60'
+                    : 'bg-gradient-to-tr from-indigo-600 to-violet-600 text-white';
+                const iconName = isSafetyRefusal ? 'shield-alert' : 'sparkles';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'max-w-[85%] sm:max-w-[80%] space-y-1.5 min-w-0';
+
+                const bubble = document.createElement('div');
+                bubble.className = `${bubbleStyle} rounded-2xl rounded-tl-sm px-4 py-3 text-sm sm:text-base shadow-sm leading-relaxed break-words`;
+                bubble.innerHTML = formatText(text);
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1 px-1';
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.title = 'Copy response';
+                copyBtn.className = 'text-[11px] text-slate-400 hover:text-indigo-300 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md hover:bg-slate-800/80 transition-colors';
+                copyBtn.innerHTML = '<i data-lucide="copy" class="w-3 h-3"></i><span>Copy</span>';
+                copyBtn.addEventListener('click', () => {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    try { document.execCommand('copy'); } catch (err) { }
+                    document.body.removeChild(temp);
+                    showToast('Response copied');
+                });
+                actions.appendChild(copyBtn);
+
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(actions);
+
+                row.innerHTML = `
+                    <div class="w-8 h-8 rounded-full ${iconStyle} flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                    </div>
+                `;
+                row.appendChild(wrapper);
+            }
+            chatInner.appendChild(row);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function appendMessage(role, text, isSafetyRefusal = false) {
+            const session = getActiveSession() || (() => { createNewSession(); return getActiveSession(); })();
+            if (role === 'user' && session.messages.length === 0) {
+                const shortTitle = text.trim().slice(0, 36) + (text.trim().length > 36 ? '...' : '');
+                session.title = shortTitle;
+                activeChatTitle.textContent = session.title;
+            }
+            session.messages.push({ role, text, isSafetyRefusal });
+            saveSessionsToStorage();
+            renderHistorySidebar();
+            appendMessageDOM(role, text, isSafetyRefusal);
+        }
+
+        function showTyping() {
+            if (welcomeCard) welcomeCard.classList.add('hidden');
+            const row = document.createElement('div');
+            row.id = 'typingRow';
+            row.className = 'flex items-start gap-3 message-anim';
+            row.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-[#111827] border border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3.5 shadow-sm flex items-center gap-1.5">
+                    <span class="w-2 h-2 bg-indigo-400 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-indigo-400 rounded-full typing-dot"></span>
+                    <span class="w-2 h-2 bg-indigo-400 rounded-full typing-dot"></span>
+                </div>
+            `;
+            chatInner.appendChild(row);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingRow');
+            if (el) el.remove();
+        }
+
+        function isSexualOrInappropriate(text) {
+            const blockedPattern = /\b(sex|sexual|porn|nude|nudes|naked|erotic|nsfw|hookup|boobs|penis|vagina|intercourse|horny|fetish|xxx)\b/i;
+            return blockedPattern.test(text);
+        }
+
+        function getSmartSafeReply(message) {
+            if (isSexualOrInappropriate(message)) {
+                return {
+                    text: "I can help with almost any question—study, personal life, important talks, or general knowledge—except sexual topics. Ask me something else!",
+                    isSafetyRefusal: true
+                };
+            }
+
+            const cleaned = message.trim();
+            const lower = cleaned.toLowerCase();
+
+            if (lower.includes('focus') || lower.includes('study') || lower.includes('exam') || lower.includes('schedule')) {
+                return {
+                    text: "Here's a practical way to study better:\n1. **Pomodoro blocks**: Study for 25–45 minutes, then take a 5–10 minute break.\n2. **Active recall**: Close your book and write down what you remember.\n3. **Tackle tough topics first**: Do your hardest subject when your mind is fresh.\n\nTell me your subject or exam date and I can build a custom plan for you.",
+                    isSafetyRefusal: false
+                };
+            }
+            if (lower.includes('stress') || lower.includes('overwhelm') || lower.includes('anxious') || lower.includes('sad')) {
+                return {
+                    text: "Take a slow breath—inhale for 4 seconds, hold for 4 seconds, exhale for 4 seconds.\n\nWhen everything feels heavy at once:\n• Pick **one small thing** you can finish in 10 minutes.\n• Put the rest on hold for a moment.\n• Talk to someone you trust if it feels too much.\n\nWhat's weighing on you right now?",
+                    isSafetyRefusal: false
+                };
+            }
+            if (lower.includes('parent') || lower.includes('talk') || lower.includes('decision') || lower.includes('advice')) {
+                return {
+                    text: "For an important conversation:\n1. Pick a calm moment when nobody is rushed.\n2. Share how you feel using **\"I\" statements** rather than blame.\n3. Be clear about what you need or what you're deciding.\n\nIf you share the situation, we can practice what to say.",
+                    isSafetyRefusal: false
+                };
+            }
+            if (lower.includes('newton') || lower.includes('science') || lower.includes('physics') || lower.includes('math')) {
+                return {
+                    text: `Here's a clear breakdown for **\"${cleaned}\"**:\n\n• Break the core rule or formula into simple everyday words.\n• Test it with a real-world example.\n• Solve one easy problem first, then a harder one.\n\nWant me to walk through a specific example or step-by-step problem?`,
+                    isSafetyRefusal: false
+                };
+            }
+
+            return {
+                text: `Here's a helpful way to look at **\"${cleaned}\"**:\n\n• **Start with the core idea**: What is the main goal or concept behind your question?\n• **Break it into steps**: Tackle one clear part at a time instead of everything at once.\n• **Apply or reflect**: Think about how it connects to your studies, daily life, or decision.\n\nIf you want to narrow it down—like a specific school topic, personal situation, or important talk—tell me more details and I'll give you a focused answer!`,
+                isSafetyRefusal: false
+            };
+        }
+
+        async function callGeminiAPI() {
+            if (!VEDA_BACKEND_ENDPOINT) {
+                throw new Error("Backend endpoint not configured");
+            }
+            const payload = {
+                contents: conversationHistory,
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                safetySettings: [
+                    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+                    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" }
+                ]
+            };
+            const response = await fetch(VEDA_BACKEND_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+                throw new Error("Service unavailable");
+            }
+            const data = await response.json();
+            if (data.promptFeedback?.blockReason === 'SAFETY' || data.candidates?.[0]?.finishReason === 'SAFETY') {
+                return {
+                    text: "I can help with almost any question—study, personal life, important talks, or general knowledge—except sexual topics. Ask me something else!",
+                    isSafetyRefusal: true
+                };
+            }
+            const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!replyText) {
+                throw new Error("Empty response");
+            }
+            return { text: replyText, isSafetyRefusal: false };
+        }
+
+        async function processUserMessage(message) {
+            appendMessage('user', message);
+            if (isSexualOrInappropriate(message)) {
+                appendMessage('model', "I can help with almost any question—study, personal life, important talks, or general knowledge—except sexual topics. Ask me something else!", true);
+                return;
+            }
+            conversationHistory.push({ role: 'user', parts: [{ text: message }] });
+            showTyping();
+            try {
+                const reply = await callGeminiAPI();
+                hideTyping();
+                setStatus('live');
+                appendMessage('model', reply.text, reply.isSafetyRefusal);
+                conversationHistory.push({ role: 'model', parts: [{ text: reply.text }] });
+            } catch (e) {
+                hideTyping();
+                setStatus('safe');
+                conversationHistory.pop();
+                const fallback = getSmartSafeReply(message);
+                appendMessage('model', fallback.text, fallback.isSafetyRefusal);
+            }
+        }
+
+        window.sendSuggestion = (text) => {
+            userInput.value = text;
+            chatForm.dispatchEvent(new Event('submit'));
+        };
+
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = Math.min(userInput.scrollHeight, 128) + 'px';
+        });
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            sendBtn.disabled = true;
+            await processUserMessage(message);
+            sendBtn.disabled = false;
+            userInput.focus();
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                createNewSession();
+            });
+        }
+
+        if (newChatBtn) {
+            newChatBtn.addEventListener('click', () => {
+                createNewSession();
+                closeMobileSidebar();
+            });
+        }
+
+        if (headerNewChatBtn) {
+            headerNewChatBtn.addEventListener('click', () => {
+                createNewSession();
+            });
+        }
+
+        if (clearAllHistoryBtn) {
+            clearAllHistoryBtn.addEventListener('click', () => {
+                chatSessions = [];
+                saveSessionsToStorage();
+                createNewSession();
+                showToast('All chats cleared');
+            });
+        }
+
+        if (toggleSidebarBtn) {
+            toggleSidebarBtn.addEventListener('click', toggleSidebar);
+        }
+
+        if (closeSidebarBtn) {
+            closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+        }
+
+        if (sidebarBackdrop) {
+            sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+        }
+
+        if (exportChatBtn) {
+            exportChatBtn.addEventListener('click', () => {
+                const session = getActiveSession();
+                if (!session || session.messages.length === 0) {
+                    showToast('Nothing to copy yet');
+                    return;
+                }
+                const transcript = session.messages
+                    .map(m => `${m.role === 'user' ? 'You' : 'Veda'}: ${m.text}`)
+                    .join('\n\n');
+                const temp = document.createElement('textarea');
+                temp.value = transcript;
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Copied chat to clipboard');
+                } catch (err) {
+                    showToast('Could not copy chat');
+                } finally {
+                    document.body.removeChild(temp);
+                }
+            });
+        }
+
+        try {
+            if (!loadSessionsFromStorage()) {
+                createNewSession();
+            } else {
+                renderActiveSession();
+                renderHistorySidebar();
+            }
+            lucide.createIcons();
+        } catch (err) {
+            createNewSession();
+        }
+    </script>
+</body>
+
+</html>
