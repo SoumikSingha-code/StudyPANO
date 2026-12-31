@@ -33,7 +33,7 @@ window.forgotPassword = function () {
     }
 
     const actionCodeSettings = {
-        url: "https://soumiksingha-code.github.io/StudyPANO//login.html",
+        url: "https://soumiksingha-code.github.io/StudyPANO//Login.html",
         handleCodeInApp: false,
     };
 
