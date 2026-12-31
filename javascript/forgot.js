@@ -31,16 +31,17 @@ window.forgotPassword = function () {
         showMessage("Please enter your email!", "red");
         return;
     }
-    const actionCodeSettings = {
-        url: "https://https://soumiksingha-code.github.io/StudyPANO/login.html",
-        handleCodeInApp: false,
-    sendPasswordResetEmail(auth, emailInput, actionCodeSettings)
 
+    const actionCodeSettings = {
+        url: "https://soumiksingha-code.github.io/StudyPANO/login.html",
+        handleCodeInApp: false,
+    };
+
+    sendPasswordResetEmail(auth, email, actionCodeSettings)
         .then(() => {
             console.log("Email request sent!");
             showMessage("Password reset email sent.", "green");
         })
-
         .catch((error) => {
             console.log(error.code);
             showMessage(error.message, "red");
