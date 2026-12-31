@@ -31,8 +31,10 @@ window.forgotPassword = function () {
         showMessage("Please enter your email!", "red");
         return;
     }
-
-    sendPasswordResetEmail(auth, email)
+    const actionCodeSettings = {
+        url: "https://https://soumiksingha-code.github.io/StudyPANO/login.html",
+        handleCodeInApp: false,
+    sendPasswordResetEmail(auth, emailInput, actionCodeSettings)
 
         .then(() => {
             console.log("Email request sent!");
